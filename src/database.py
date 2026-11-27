@@ -120,6 +120,18 @@ def get_specific_messages(message_keyword: str) -> list:
     return message_objects
 
 
+def print_evaluated_messages() -> None:
+    connection = sqlite3.connect(DATABASE_PATH)
+    cursor = connection.cursor()
+    cursor.execute("""
+    PRAGMA foreign_keys = ON;""")
+    messages_list = list(cursor.execute("""
+                    SELECT mes.content FROM DISCORD_MESSAGES mes
+                    join DISCORD_MESSAGES_AURA aur on mes.message_id = aur.message_id;"""))
+    connection.close()
+    print(messages_list)
+
+
 def get_random_messages():
     connection = sqlite3.connect(DATABASE_PATH)
     cursor = connection.cursor()

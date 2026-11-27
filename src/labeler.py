@@ -21,6 +21,4 @@ def automatic_evaluating_message(messages: list, aura_class: int) -> dict:
 
 
 if __name__ == "__main__":
-    messages_list: list = get_specific_messages("nie bieg")
-    mess_dict = automatic_evaluating_message(messages_list, 0)
-    insert_aura_messages(mess_dict, "automatic")
+    print_evaluated_messages()
