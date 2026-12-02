@@ -21,4 +21,4 @@ def automatic_evaluating_message(messages: list, aura_class: int) -> dict:
 
 
 if __name__ == "__main__":
-    pass
+    db.get_context_from_messages(db.get_random_messages())
