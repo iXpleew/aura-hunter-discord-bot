@@ -139,8 +139,7 @@ def print_evaluated_messages() -> None:
 
 def print_messages(message_list: list) -> None:
     for message in message_list:
-        print(f"{message.mes_id}: {message.content}")
-
+        print(f"{get_username_by_id(message.id)}: {message.content}")
 
 
 def get_random_messages():
