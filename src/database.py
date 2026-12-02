@@ -101,6 +101,17 @@ def insert_aura_messages(messages_with_aura: dict, who_evaluated: str) -> None:
     connection.close()
 
 
+def create_messages_object_list(message_list: list) -> list:
+    message_objects = []
+    for message in message_list:
+        mes_id, mes_content, mes_time_sent, mes_user_id, mes_channel_id, mes_response_id = message
+        new_message_obj = Message(mes_id, mes_content,
+                                  datetime.fromisoformat(mes_time_sent).replace(microsecond=0, tzinfo=None),
+                                  mes_user_id, mes_channel_id, mes_response_id)
+        message_objects.append(new_message_obj)
+    return message_objects
+
+
 def get_specific_messages(message_keyword: str) -> list:
     connection = sqlite3.connect(DATABASE_PATH)
     cursor = connection.cursor()
@@ -111,13 +122,24 @@ def get_specific_messages(message_keyword: str) -> list:
                     mes.content like ?""", (f"%{message_keyword}%",)))
 
     connection.close()
-    message_objects = []
-    for message in message_list:
-        mes_id, mes_content, mes_time_sent, mes_user_id, mes_channel_id, mes_response_id = message
-        new_message_obj = Message(mes_id, mes_content, datetime.fromisoformat(mes_time_sent).replace(microsecond=0, tzinfo=None), mes_user_id, mes_channel_id, mes_response_id)
-        message_objects.append(new_message_obj)
+    return create_messages_object_list(message_list)
 
-    return message_objects
+
+def print_evaluated_messages() -> None:
+    connection = sqlite3.connect(DATABASE_PATH)
+    cursor = connection.cursor()
+    cursor.execute("""
+    PRAGMA foreign_keys = ON;""")
+    messages_list = list(cursor.execute("""
+                    SELECT mes.content FROM DISCORD_MESSAGES mes
+                    join DISCORD_MESSAGES_AURA aur on mes.message_id = aur.message_id;"""))
+    connection.close()
+    print(messages_list)
+
+
+def print_messages(message_list: list) -> None:
+    for message in message_list:
+        print(f"{get_username_by_id(message.user_id)}: {message.content}")
 
 
 def get_random_messages():
@@ -129,12 +151,21 @@ def get_random_messages():
                     where aur.message_id is NULL
                     ORDER BY random()
                     limit 5;"""))
-
     connection.close()
-    message_objects = []
-    for message in message_list:
-        mes_id, mes_content, mes_time_sent, mes_user_id, mes_channel_id, mes_response_id = message
-        new_message_obj = Message(mes_id, mes_content, datetime.fromisoformat(mes_time_sent).replace(microsecond=0, tzinfo=None), mes_user_id, mes_channel_id, mes_response_id)
-        message_objects.append(new_message_obj)
+    return create_messages_object_list(message_list)
 
-    return message_objects
+
+def get_context_from_messages(message_list: list):
+    for message in message_list:
+        connection = sqlite3.connect(DATABASE_PATH)
+        cursor = connection.cursor()
+
+        dates = list(cursor.execute("""
+                    SELECT message_id, date(time_sent) as dt from DISCORD_MESSAGES
+                    where dt = ?
+                    limit 1;""", (datetime.date(message.timestamp),)))
+        connection.close()
+        print(dates)
+        print(type(message.timestamp))
+        break
+    pass
