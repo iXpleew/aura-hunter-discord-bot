@@ -154,18 +154,21 @@ def get_random_messages():
     connection.close()
     return create_messages_object_list(message_list)
 
+# time between will be like 30 minutes
 
 def get_context_from_messages(message_list: list):
     for message in message_list:
         connection = sqlite3.connect(DATABASE_PATH)
         cursor = connection.cursor()
 
-        dates = list(cursor.execute("""
-                    SELECT message_id, date(time_sent) as dt from DISCORD_MESSAGES
-                    where dt = ?
-                    limit 1;""", (datetime.date(message.timestamp),)))
+        dates_time_from_bd = list(cursor.execute("""
+                    SELECT message_id, content, user_id, time_sent, response_to from DISCORD_MESSAGES
+                    where channel_id = ? 
+                        and message_id < ?
+                        and datetime(time_sent) >= datetime(?, '-30 minutes')
+                    limit 2;""", (message.channel_id, message.id, message.timestamp)))
         connection.close()
-        print(dates)
-        print(type(message.timestamp))
+        print(dates_time_from_bd)
+        print(message.timestamp)
         break
     pass
