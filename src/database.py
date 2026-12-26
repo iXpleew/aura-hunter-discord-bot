@@ -160,12 +160,12 @@ def get_context_from_messages(message_list: list):
         connection = sqlite3.connect(DATABASE_PATH)
         cursor = connection.cursor()
 
-        dates_from_bd = list(cursor.execute("""
-                    SELECT message_id, content, user_id, date(time_sent) as dt, response_to from DISCORD_MESSAGES
-                    where dt = ?
+        dates_time_from_bd = list(cursor.execute("""
+                    SELECT message_id, content, user_id, date(time_sent) as date, time(time_sent) as time, response_to from DISCORD_MESSAGES
+                    where date = ?
                     limit 2;""", (datetime.date(message.timestamp),)))
         connection.close()
-        print(dates_from_bd)
+        print(dates_time_from_bd)
         print(message.timestamp)
         break
     pass
